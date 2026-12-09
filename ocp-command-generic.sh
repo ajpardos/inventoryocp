@@ -37,4 +37,21 @@ oc get rec -n $NS          # Upgrade → Running
 oc patch redb nombredb -n $NS --type merge -p '{"spec":{"redisVersion":"8.2"}}'
 oc exec rec-0 -c redis-enterprise-node -n $NS -- rladmin status databases extra all
 
+oc get volumesnapshot -n xxxx -o yaml > vs-xxxx-backup-$(date +%F).yaml
+oc get volumesnapshotcontent -o yaml > vsc-backup-$(date +%F).yaml
+
+# VolumeSnapshots en  que no están listos
+oc get volumesnapshot -n xxxxx -o json | jq -r '.items[] | select(.status.readyToUse!=true) | .metadata.name'
+
+# Contents que nunca obtuvieron snapshot en 
+oc get volumesnapshotcontent -o json | jq -r '.items[] | select(.status.snapshotHandle==null) | .metadata.name'
+
+oc get volumesnapshot -n xxxxx -o json \
+ | jq -r '.items[] | select(.status.readyToUse!=true) | .metadata.name' \
+ | xargs -r oc delete volumesnapshot -n xxxx --wait=false
+
+oc get volumesnapshotcontent -o json \
+ | jq -r '.items[] | select(.status.snapshotHandle==null) | .metadata.name' \
+ | xargs -r oc delete volumesnapshotcontent --wait=false
+
 
