@@ -56,7 +56,7 @@ oc get volumesnapshotcontent -o json \
  | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' \
  | xargs -r -I{} oc patch volumesnapshotcontent {} --type=merge -p '{"metadata":{"finalizers":null}}'
 
-oc get volumesnapshot -n apigee -o json \
+oc get volumesnapshot -n xxxxx -o json \
  | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' \
  | xargs -r -I{} oc patch volumesnapshot {} -n apigee --type=merge -p '{"metadata":{"finalizers":null}}'
 
