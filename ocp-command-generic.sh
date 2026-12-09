@@ -63,5 +63,33 @@ oc get volumesnapshot -n xxxxx -o json \
 oc get volumesnapshot -n xxxx
 oc get volumesnapshotcontent | wc -l
 
+oc get vsc -o json | jq -r --argjson k 30 '[.items[] | select(.status.readyToUse==true and .spec.volumeSnapshotRef.namespace=="apigee" and .spec.source.volumeHandle!=null)] | group_by(.spec.source.volumeHandle)[] | sort_by(.metadata.creationTimestamp) | if length>$k then .[:length-$k][] else empty end | "\(.metadata.name) \(.spec.volumeSnapshotRef.name)"' > viejos.txt
+wc -l viejos.txt; head -3 viejos.txt
+
+head -1 viejos.txt | while read vsc vs; do
+  oc patch vsc $vsc --type=merge -p '{"spec":{"deletionPolicy":"Delete"}}'
+  oc delete volumesnapshot -n xxxxx $vs --ignore-not-found
+  oc delete vsc $vsc --ignore-not-found
+done
+
+ibmcloud is snapshots --output json | jq -r 'group_by(.source_volume.name)[] | "\(.[0].source_volume.name) \(length)"'
+
+tail -n +2 viejos.txt | while read vsc vs; do
+  oc patch vsc $vsc --type=merge -p '{"spec":{"deletionPolicy":"Delete"}}'
+  oc delete volumesnapshot -n xxxxx $vs --ignore-not-found --wait=false
+  oc delete vsc $vsc --ignore-not-found --wait=false
+done
+
+oc get cronjob -n xxxx
+oc create job -n xxxxx --from=cronjob/<nombre-cronjob> test-snap-manual
+oc get volumesnapshot -n xxxxxx -w
+
+
+
+
+
+
+
+
 
 
