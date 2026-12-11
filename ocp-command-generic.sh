@@ -115,7 +115,7 @@ oc get vsc -o json | jq -r '.items[] | select(.spec.volumeSnapshotRef.name|test(
 
 oc logs -n kube-system deploy/ibm-vpc-block-csi-controller -c csi-snapshotter --since=10m | grep -E "GRPC (call|response)|error" | tail -15
 
-
+oc logs -n kube-system deploy/ibm-vpc-block-csi-controller -c csi-snapshotter --since=15m | grep -E "211959|GRPC|rror" | tail -20
 
 
 
