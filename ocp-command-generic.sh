@@ -110,6 +110,9 @@ oc get vsc -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null)
 
 ibmcloud is snapshots --limit 1
 
+oc get vsc -o json | jq -r '.items[] | select(.spec.volumeSnapshotRef.name|test("20261211")) | "\(.spec.volumeSnapshotRef.name) handle=\(.status.snapshotHandle) ready=\(.status.readyToUse)"' | sort
+
+
 
 
 
