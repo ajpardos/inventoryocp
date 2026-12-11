@@ -93,6 +93,14 @@ oc get vsc -o json | jq -r '.items[] | select(.spec.volumeSnapshotRef.name|test(
 
 
 
+oc logs -n kube-system deploy/ibm-vpc-block-csi-controller --all-containers --since=30m | grep -iE "too many|rate|429|GST965" | tail -20
+
+oc get vsc -o json | jq '[.items[] | select(.metadata.deletionTimestamp!=null)] | length'
+
+oc get vsc -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' | xargs -r -I{} oc patch vsc {} --type=merge -p '{"spec":{"deletionPolicy":"Retain"}}'
+
+
+
 
 
 
