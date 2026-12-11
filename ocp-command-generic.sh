@@ -1,4 +1,4 @@
-NS=xxx-redis
+oNS=xxx-redis
 oc version
 oc get sub,installplan -n $NS
 oc get packagemanifest redis-enterprise-operator-cert -o jsonpath='{range .status.channels[*]}{.name}{" → "}{.currentCSV}{"\n"}{end}'
@@ -112,6 +112,8 @@ ibmcloud is snapshots --limit 1
 
 oc get vsc -o json | jq -r '.items[] | select(.spec.volumeSnapshotRef.name|test("20261211")) | "\(.spec.volumeSnapshotRef.name) handle=\(.status.snapshotHandle) ready=\(.status.readyToUse)"' | sort
 
+
+oc logs -n kube-system deploy/ibm-vpc-block-csi-controller -c csi-snapshotter --since=10m | grep -E "GRPC (call|response)|error" | tail -15
 
 
 
