@@ -85,6 +85,12 @@ oc get cronjob -n xxxx
 oc create job -n xxxxx --from=cronjob/<nombre-cronjob> test-snap-manual
 oc get volumesnapshot -n xxxxxx -w
 
+VOL=$(oc get pv $(oc get pvc -n apigee cassandra-data-apigee-cassandra-default-1 -o jsonpath='{.spec.volumeName}') -o jsonpath='{.spec.csi.volumeHandle}')
+echo $VOL
+ibmcloud is snapshots --output json | jq --arg v "$VOL" '[.[] | select(.source_volume.id==$v)] | {total: length, estados: (group_by(.lifecycle_state) | map({(.[0].lifecycle_state): length}) | add)}'
+
+oc get vsc -o json | jq -r '.items[] | select(.spec.volumeSnapshotRef.name|test("20261211(161101|184413)")) | "\(.spec.volumeSnapshotRef.name) handle=\(.status.snapshotHandle) err=\(.status.error.message)"'
+
 
 
 
