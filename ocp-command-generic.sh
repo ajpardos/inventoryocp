@@ -52,7 +52,8 @@ oc get volumesnapshot -n xxxxx -o json \
 
 oc get volumesnapshotcontent -o json \
  | jq -r '.items[] | select(.status.snapshotHandle==null) | .metadata.name' \
- | xargs -r oc delete volumesnapshotcontent --wait=falseoc get volumesnapshotcontent -o json \
+ | xargs -r oc delete volumesnapshotcontent --wait=false 
+ oc get volumesnapshotcontent -o json \
  | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' \
  | xargs -r -I{} oc patch volumesnapshotcontent {} --type=merge -p '{"metadata":{"finalizers":null}}'
 
