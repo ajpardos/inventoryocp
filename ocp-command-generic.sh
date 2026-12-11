@@ -102,7 +102,13 @@ oc get vsc -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null)
 oc get vsc -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' | xargs -r -P 20 -I{} oc patch vsc {} --type=merge -p '{"spec":{"deletionPolicy":"Retain"}}'
 
 
+oc get vsc -o json | jq '[.items[] | select(.metadata.deletionTimestamp!=null and .spec.deletionPolicy=="Delete")] | length'
 
+oc get volumesnapshot -n apigee -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' | xargs -r -P 20 -I{} oc patch volumesnapshot {} -n apigee --type=merge -p '{"metadata":{"finalizers":null}}'
+
+oc get vsc -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' | xargs -r -P 20 -I{} oc patch vsc {} --type=merge -p '{"metadata":{"finalizers":null}}'
+
+ibmcloud is snapshots --limit 1
 
 
 
