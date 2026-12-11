@@ -99,7 +99,7 @@ oc get vsc -o json | jq '[.items[] | select(.metadata.deletionTimestamp!=null)] 
 
 oc get vsc -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' | xargs -r -I{} oc patch vsc {} --type=merge -p '{"spec":{"deletionPolicy":"Retain"}}'
 
-
+oc get vsc -o json | jq -r '.items[] | select(.metadata.deletionTimestamp!=null) | .metadata.name' | xargs -r -P 20 -I{} oc patch vsc {} --type=merge -p '{"spec":{"deletionPolicy":"Retain"}}'
 
 
 
